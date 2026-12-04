@@ -362,6 +362,22 @@ static IDLE: std::sync::Mutex<(Vec<Idle>, u64)> = std::sync::Mutex::new((Vec::ne
 #[cfg(windows)]
 const IDLE_MOST: (usize, u64) = (512, 256 << 20);
 
+/// The most host lists kept idle: [`IDLE_MOST`]'s, or
+/// `DARNER_LIST_POOL_MOST=<n>` (16 to 4096). Each is a command allocator
+/// and a list of the driver's (some 0.8 MB empty, and an allocator keeps the
+/// most it recorded). After Lesloo/longroad 87feabe (GPL-3.0): with lazy
+/// lists and 192 idle, 2.3-2.8 GB less of the PC's memory at the same speed.
+#[cfg(windows)]
+fn idle_most() -> usize {
+    static MOST: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    *MOST.get_or_init(|| {
+        std::env::var("DARNER_LIST_POOL_MOST")
+            .ok()
+            .and_then(|v| v.trim().parse::<usize>().ok())
+            .map_or(IDLE_MOST.0, |n| n.clamp(16, 4096))
+    })
+}
+
 /// For the memory bench (`crate::host::membench`): the host lists idle in
 /// [`IDLE`] and the scratch bytes they keep.
 #[cfg(all(windows, test))]
@@ -486,7 +502,7 @@ pub(crate) fn recycle(lists: Vec<Detached>, ran: &[usize]) {
         if !ran.contains(&i) {
             continue;
         }
-        if IDLE.lock().unwrap_or_else(|e| e.into_inner()).0.len() >= IDLE_MOST.0 {
+        if IDLE.lock().unwrap_or_else(|e| e.into_inner()).0.len() >= idle_most() {
             // Its submission has run: its prelude and read-backs serve another list.
             host.give_prelude();
             host.recycle_read_backs();
@@ -497,7 +513,7 @@ pub(crate) fn recycle(lists: Vec<Detached>, ran: &[usize]) {
         host.reset();
         let bytes = host.scratch_kept();
         let mut idle = IDLE.lock().unwrap_or_else(|e| e.into_inner());
-        if idle.0.len() < IDLE_MOST.0 && idle.1 + bytes <= IDLE_MOST.1 {
+        if idle.0.len() < idle_most() && idle.1 + bytes <= IDLE_MOST.1 {
             let now = crate::host::now_ms();
             idle.0.push(Idle(host, bytes, now));
             idle.1 += bytes;

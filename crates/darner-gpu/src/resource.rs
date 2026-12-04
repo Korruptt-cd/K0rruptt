@@ -4572,6 +4572,17 @@ pub(crate) fn let_go_idle() {
         _ => (crate::host::vram_idle_ms(memory), u64::MAX),
     };
     let (idle_ms, most, unmapped_only) = idle_sweep_policy(host_idle, card_rule);
+    // A texture behind the camera, or under the pause menu, is not read for
+    // a while; at a few frames a second, 1 to 1.5 s is a handful of frames
+    // and turning around found the world bare (RTX 4060 Laptop, 16 GB).
+    // `DARNER_TEXTURE_IDLE_FLOOR_MS` keeps every copy at least that long,
+    // and the time the world is not drawn (a menu, the map) does not count.
+    // From Korruptt's fork (K0rruptt).
+    let idle_ms = if flush != 0 || texture_idle_floor_ms() == 0 {
+        idle_ms
+    } else {
+        idle_ms.max(texture_idle_floor_ms()).saturating_add(world_paused_ms())
+    };
     // Past the soft budget the copies idle for a while go down to it, as on
     // a full card; nothing is refused for it ([`room`] stands).
     let (idle_ms, most) = match soft_budget().or_else(|| dynamic_texture_cap(memory)) {
@@ -11906,4 +11917,65 @@ mod alias_share_tests {
         assert!(!super::plausible_object(0x0000_0258_aae7_2b04));
         assert!(super::plausible_object(0x0000_0258_aae7_2b00));
     }
+}
+
+/// The least idle time before the sweep lets a texture copy go, in
+/// milliseconds (`DARNER_TEXTURE_IDLE_FLOOR_MS`; 0, the default: none).
+fn texture_idle_floor_ms() -> u64 {
+    static MS: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
+    *MS.get_or_init(|| {
+        let ms = std::env::var("DARNER_TEXTURE_IDLE_FLOOR_MS").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(0).min(600_000);
+        if ms > 0 {
+            tracing::info!("texture copies stay at least {ms} ms after their last use (DARNER_TEXTURE_IDLE_FLOOR_MS)");
+        }
+        ms
+    })
+}
+
+/// Draws a frame under which the world is taken as not drawn: the pause menu
+/// and the map draw a few hundred, a street several thousand
+/// (`DARNER_WORLD_DRAWS`, 1500 if unset).
+fn world_draws() -> u64 {
+    static N: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
+    *N.get_or_init(|| std::env::var("DARNER_WORLD_DRAWS").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(1500))
+}
+
+/// How long the world has not been drawn, in milliseconds: the pause going on
+/// now, or the last one for two minutes after it ended (so that the textures
+/// it found idle are not let go the moment it closes). Measured between
+/// sweeps from the draws per frame ([`world_draws`]).
+fn world_paused_ms() -> u64 {
+    use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+    static LAST_DRAWS: AtomicU64 = AtomicU64::new(0);
+    static LAST_FRAME: AtomicU64 = AtomicU64::new(0);
+    static BEGAN: AtomicU64 = AtomicU64::new(0);
+    static LENGTH: AtomicU64 = AtomicU64::new(0);
+    static ENDED: AtomicU64 = AtomicU64::new(0);
+    static PAUSES: AtomicU64 = AtomicU64::new(0);
+    let now = crate::host::coarse_ms().max(1);
+    let draws = crate::list::draws_ever();
+    let frame = crate::frame::current();
+    let d = draws.saturating_sub(LAST_DRAWS.swap(draws, Relaxed));
+    let f = frame.saturating_sub(LAST_FRAME.swap(frame, Relaxed));
+    if f > 0 {
+        if d / f < world_draws() {
+            if BEGAN.load(Relaxed) == 0 {
+                BEGAN.store(now, Relaxed);
+                if PAUSES.fetch_add(1, Relaxed) < 3 {
+                    tracing::info!(per_frame = d / f, "the world is not drawn (a menu or the map): texture copies are kept while it lasts");
+                }
+            }
+        } else {
+            let began = BEGAN.swap(0, Relaxed);
+            if began != 0 {
+                LENGTH.store(now.saturating_sub(began), Relaxed);
+                ENDED.store(now, Relaxed);
+            }
+        }
+    }
+    let began = BEGAN.load(Relaxed);
+    if began != 0 {
+        return now.saturating_sub(began);
+    }
+    if now.saturating_sub(ENDED.load(Relaxed)) < 120_000 { LENGTH.load(Relaxed) } else { 0 }
 }

@@ -484,7 +484,14 @@ fn back_list(_kind: u32) -> This {
 fn back_list(kind: u32) -> This {
     if let Some(back) = held(&BACKS).pop() {
         // SAFETY: a list of ours nobody uses.
-        unsafe { (*(back as *mut List)).kind = kind };
+        let list = unsafe { &mut *(back as *mut List) };
+        list.kind = kind;
+        if list.host.is_none() {
+            // Its host list went with its last submission
+            // (`DARNER_LIST_LAZY`): another, as the submission would have
+            // left it. After Lesloo/longroad 87feabe (LONGROAD_LAZY_BACKS).
+            list.host = super::fresh_list().inspect(|fresh| fresh.leave_open());
+        }
         return back as This;
     }
     let list: This = Box::into_raw(super::boxed(kind, std::ptr::null(), false)).cast_const().cast();
