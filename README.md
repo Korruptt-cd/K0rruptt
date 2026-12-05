@@ -106,6 +106,17 @@ launcher in this window only. Without it you get "running scripts is disabled".
 Tips for 16 GB PCs: close Chrome, Discord and other programs while you play, and keep ray tracing off on 8 GB
 cards. **Keep `DARNER_RELAY` on (2)**: off, fps falls to about 5.
 
+### Shader builders on 16 GB PCs
+
+Shaders are compiled by "builders" (`DARNER_PIPELINE_WORKERS`). On a PC with **16 GB of RAM or less** the launcher
+uses **4 builders** (12 with more RAM), because each builder raises the memory peak while it works. So the
+**first preload and the warm-up after an update are slow on 16 GB PCs**: it can sit on one number for a while,
+which is normal. Close Chrome, Discord and other programs while it runs.
+
+More builders are faster but can run a 16 GB PC out of memory. If you want to try anyway:
+`-More @{ DARNER_PIPELINE_WORKERS = '8' }`. Go back to the default if the PC freezes or the game crashes during the
+preload. If the count doesn't move at all for more than 10 minutes, close the game and start it again.
+
 ## Updating K0rruptt
 
 `git pull` downloads the newest K0rruptt from this GitHub repository (the one you cloned). After an update, start
