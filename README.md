@@ -1,3 +1,86 @@
+# K0rruptt
+
+**K0rruptt is a fork of [Darner](https://github.com/tyr0nsur/Darner) for PCs with 16 GB of RAM and 8 GB graphics cards.**
+It is Darner with a memory fix that Darner doesn't ship, and the 16 GB settings that ran
+for 1 h 35 min without a crash on an RTX 4060 Laptop. Everything else (the emulator, the F1 menu, the F3 panel,
+the `DARNER_*` switches, `darner.exe`) is Darner's, and Darner's README follows below.
+
+> **No game files.** This repository holds no game files, code or assets, and we don't say where to
+> get them. Use a game you own, dumped from your own console. Same rules as Darner:
+> [docs/asset-policy.md](docs/asset-policy.md).
+
+## What K0rruptt adds
+
+On a PC with **16 GB of RAM or less**, `scripts\build-darner.ps1` turns these on by itself:
+
+| Switch | What it does |
+| --- | --- |
+| `DARNER_LIST_LAZY=1` | A submitted command list gives its host list back until it is reset, instead of holding one. |
+| `DARNER_LIST_POOL_MOST=192` | **New in K0rruptt.** At most 192 idle host lists are kept (Darner keeps 512). Each one keeps the memory of the most it ever recorded. |
+| thin back lists | **New in K0rruptt.** A thin back list whose host list went with lazy lists takes a fresh one instead of none. |
+| `DARNER_NO_MIRROR=1` | Copies on the card that no shader writes keep no CPU mirror. |
+
+Also in the code, **off unless you set them**:
+
+- `DARNER_TEXTURE_IDLE_FLOOR_MS=<ms>`: texture copies stay at least that long after their last use, and
+  time spent in a menu or the map doesn't count. It's off because on Darner it raised shared memory, so only try it if you have the room.
+- `DARNER_WORLD_DRAWS=<n>`: draws per frame under which the world counts as "not drawn" (1500).
+
+To get Darner's own behaviour back:
+`-More @{ DARNER_LIST_LAZY='0'; DARNER_LIST_POOL_MOST='512'; DARNER_NO_MIRROR='0' }`
+
+## Measured
+
+RTX 4060 Laptop (8 GB), i7-14700HX, 16 GB RAM (2 × 5600), Windows, Series S profile, DLSS Performance
+(preset K), ray tracing off, open world. The same settings, with and without K0rruptt:
+
+| | Darner, 1 h | **K0rruptt, 1 h 35 min** |
+| --- | --- | --- |
+| Game RAM | 21.5 GB | **19.3 GB** |
+| Shared GPU memory | 5.7 GB | **4.4 GB** |
+| Video memory | 6.0 / 6.3 GB | **5.8 / 6.3 GB** |
+| fps (driving) | 14–27 | about 26 |
+| Crash | none | **none** |
+
+That's one laptop and one session. A second PC with the same specs ran the Darner settings for over an hour with no
+crash, and the K0rruptt build is next to be tested there. Free memory is still tight (about 0.5 GB free with Chrome
+and Discord open), so close other programs while you play. Ray tracing is **not** recommended on 8 GB cards:
+it went past 7 GB of video memory and hit Darner's known RTX 40 ray-tracing hang.
+
+## Play (16 GB settings)
+
+In PowerShell:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+cd <where you cloned K0rruptt>
+.\scripts\build-darner.ps1 -Exe "<path to your own dump>\game_scarlett_master.exe" -SeriesS -Dlss performance -NoMenu -More @{ DARNER_DLSS_PRESET = 'k'; DARNER_THIN_THREADS = '4'; DARNER_AMBIENT = '1.3'; DARNER_AMBIENT_HOLD = '0.6'; DARNER_SHADOW_LIFT = '0.09'; DARNER_PROBE_NEUTRAL = '0.3'; DARNER_EXPOSURE = '0.3'; DARNER_MENU_FRAMEGEN = '0'; DARNER_RELAY = '2'; DARNER_PANEL = '1'; DARNER_FULLSCREEN = '1'; DARNER_SHARPEN = '0.3'; DARNER_SHARPENER = 'cas'; DARNER_TEXTURE_STAGE_MB = '256' }
+```
+
+The first start builds K0rruptt (about 3 minutes; Rust needed, as for Darner) and preloads shaders. F3 shows the
+memory panel. Add `DARNER_CONTROLS = 'dualsense'` for a DualSense. **Keep `DARNER_RELAY` on (2)**: off, the frame
+runs serially and fps falls to about 5.
+
+## Updating from Darner
+
+K0rruptt keeps Darner's file names, crate names and `DARNER_*` switches, so Darner's updates merge in:
+
+```powershell
+git remote add darner https://github.com/tyr0nsur/Darner.git
+git pull darner main
+```
+
+## Credits
+
+K0rruptt is GPL-3.0, like Darner (see [LICENSE](LICENSE)).
+
+- **trustno1 and every Darner / VIctory contributor** ([CREDITS.md](CREDITS.md)): the emulator itself.
+- **Lesloo** ([longroad](https://github.com/Lesloo/longroad), 87feabe): the idle list pool and lazy back lists idea,
+  which K0rruptt brings to Darner.
+- **K0rruptt**: the port to Darner, the 16 GB testing and the measurements, with Claude (Anthropic).
+
+---
+
 <p align="center"><img src="docs/darner-logo.png" alt="Darner" width="260"></p>
 
 # Darner

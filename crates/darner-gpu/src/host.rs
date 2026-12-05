@@ -19987,8 +19987,8 @@ impl Meter {
         // (With the build's name, so a player can tell which exe runs: #306, #307.)
         let build = crate::start_notice::BUILD;
         let text = match crate::streamline::shown_per_frame() {
-            1 => format!(" | Darner {build} {fps:.0} fps {ms:.1} ms/frame {draws:.0} draws/frame"),
-            per => format!(" | Darner {build} {fps:.0} fps (frame gen {:.0} fps) {ms:.1} ms/frame {draws:.0} draws/frame", fps * f64::from(per)),
+            1 => format!(" | K0rruptt (Darner {build}) {fps:.0} fps {ms:.1} ms/frame {draws:.0} draws/frame"),
+            per => format!(" | K0rruptt (Darner {build}) {fps:.0} fps (frame gen {:.0} fps) {ms:.1} ms/frame {draws:.0} draws/frame", fps * f64::from(per)),
         };
         let mut text: Vec<u16> = caption.iter().copied().chain(text.encode_utf16()).collect();
         text.push(0);
@@ -22164,7 +22164,7 @@ fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
         CreateWindowExW(
             ex,
             CLASS,
-            w!("Darner"),
+            w!("K0rruptt"),
             WS_OVERLAPPEDWINDOW | WS_VISIBLE,
             at,
             at,

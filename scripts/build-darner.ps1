@@ -205,6 +205,13 @@ $settings = @{
 $ramGb = try { (Get-CimInstance Win32_ComputerSystem -ErrorAction Stop).TotalPhysicalMemory / 1GB } catch { 0 }
 if ($ramGb -gt 0 -and $ramGb -le 16.5) {
     $settings.DARNER_WINDOW_KB = '1024'; $settings.DARNER_WINDOW_TAILS = '1'
+    # K0rruptt (16 GB): submitted lists keep no host list until their reset, at most 192 idle host lists, and
+    # no CPU mirror for copies on the card no shader writes. Measured on an RTX 4060 Laptop (8 GB) with 16 GB of
+    # RAM, Series S, about 1 h 35 min in the open world (2026-12-05), against the same settings without them
+    # at 1 h: game RAM 21.5 -> 19.3 GB, shared 5.7 -> 4.4 GB, card 6.0 -> 5.8 GB, no crash. The list half is
+    # after Lesloo/longroad 87feabe. -More @{DARNER_LIST_LAZY='0'; DARNER_LIST_POOL_MOST='512'; DARNER_NO_MIRROR='0'}
+    # restores Darner's own.
+    $settings.DARNER_LIST_LAZY = '1'; $settings.DARNER_LIST_POOL_MOST = '192'; $settings.DARNER_NO_MIRROR = '1'
 }
 if (-not $SeriesS) {
     if ($Res -eq '1440') { $settings.DARNER_NATIVE_1440P = '1' }

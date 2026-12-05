@@ -6,6 +6,8 @@ the README's Credits section. Thank you.
 
 The graphics-heap twin, the 256-byte constant buffers and the conditional flag stores come from a contributor's performance fork (the "scarlett" branch, 2026-12-02).
 
+K0rruptt (this fork) brings the idle list pool and thin back lists of Lesloo/longroad (87feabe) to Darner, with 16 GB defaults measured on an RTX 4060 Laptop (2026-12-05).
+
 The name Darner was suggested by [u/Virtual_Spare_3037](https://www.reddit.com/user/Virtual_Spare_3037/).
 
 - 0x4e454f
