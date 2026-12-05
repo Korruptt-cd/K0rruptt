@@ -108,12 +108,22 @@ cards. **Keep `DARNER_RELAY` on (2)**: off, fps falls to about 5.
 
 ## Updating K0rruptt
 
+`git pull` downloads the newest K0rruptt from this GitHub repository (the one you cloned). After an update, start
+once with `-Preload` so the shaders the update changed are compiled again before you play (the **warm-up**; it can
+take a while, let it finish):
+
 ```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 cd D:\K0rruptt
 git pull
+.\play-k0rruptt.ps1 -Exe "D:\Games\MyDump\game_scarlett_master.exe" -Preload
 ```
 
-Then play as usual: the next start rebuilds only what changed. Your settings, saves and shaders stay.
+The start after `git pull` also rebuilds K0rruptt (a few minutes; only what changed). After that, play with the
+normal command from **Play**, without `-Preload`. Your saves and settings stay.
+
+If `git pull` says your local changes would be overwritten, run `git checkout -- .` and then `git pull` again. That
+only resets K0rruptt's own files, not your saves, settings or shader cache.
 
 ## Credits
 
