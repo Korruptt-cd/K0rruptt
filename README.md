@@ -49,17 +49,19 @@ it went past 7 GB of video memory and hit Darner's known RTX 40 ray-tracing hang
 
 ## Play (16 GB settings)
 
-In PowerShell:
+In PowerShell, in the K0rruptt folder:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-cd <where you cloned K0rruptt>
-.\scripts\build-darner.ps1 -Exe "<path to your own dump>\game_scarlett_master.exe" -SeriesS -Dlss performance -NoMenu -More @{ DARNER_DLSS_PRESET = 'k'; DARNER_THIN_THREADS = '4'; DARNER_AMBIENT = '1.3'; DARNER_AMBIENT_HOLD = '0.6'; DARNER_SHADOW_LIFT = '0.09'; DARNER_PROBE_NEUTRAL = '0.3'; DARNER_EXPOSURE = '0.3'; DARNER_MENU_FRAMEGEN = '0'; DARNER_RELAY = '2'; DARNER_PANEL = '1'; DARNER_FULLSCREEN = '1'; DARNER_SHARPEN = '0.3'; DARNER_SHARPENER = 'cas'; DARNER_TEXTURE_STAGE_MB = '256' }
+.\play-k0rruptt.ps1 -Exe "<path to your own dump>\game_scarlett_master.exe"
 ```
 
+All the tested 16 GB settings are built in. Options: `-DualSense` for DualSense buttons, `-Dlss quality` for
+another DLSS mode, `-SeriesX` for the heavier Series X profile, `-Preload` to build every shader first, and
+`-More @{ DARNER_SHARPEN = '0.5' }` to change any switch.
+
 The first start builds K0rruptt (about 3 minutes; Rust needed, as for Darner) and preloads shaders. F3 shows the
-memory panel. Add `DARNER_CONTROLS = 'dualsense'` for a DualSense. **Keep `DARNER_RELAY` on (2)**: off, the frame
-runs serially and fps falls to about 5.
+memory panel. **Keep `DARNER_RELAY` on (2)**: off, the frame runs serially and fps falls to about 5.
 
 ## Updating from Darner
 

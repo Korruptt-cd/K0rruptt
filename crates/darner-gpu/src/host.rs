@@ -19983,14 +19983,11 @@ impl Meter {
             self.caption = Some(buffer);
         }
         let Some(caption) = &self.caption else { return };
-        // With frame generation showing more frames than are rendered, both rates.
-        // (With the build's name, so a player can tell which exe runs: #306, #307.)
-        let build = crate::start_notice::BUILD;
-        let text = match crate::streamline::shown_per_frame() {
-            1 => format!(" | K0rruptt (Darner {build}) {fps:.0} fps {ms:.1} ms/frame {draws:.0} draws/frame"),
-            per => format!(" | K0rruptt (Darner {build}) {fps:.0} fps (frame gen {:.0} fps) {ms:.1} ms/frame {draws:.0} draws/frame", fps * f64::from(per)),
-        };
-        let mut text: Vec<u16> = caption.iter().copied().chain(text.encode_utf16()).collect();
+        // K0rruptt: the window says only "K0rruptt" (not the title's own
+        // caption, the build or the rates); the build and the rates are on
+        // the F3 panel.
+        let _ = (caption, crate::start_notice::BUILD, fps, ms, draws);
+        let mut text: Vec<u16> = "K0rruptt".encode_utf16().collect();
         text.push(0);
         // Setting the text waits for the window's thread (a title thread,
         // which may not pump for a while), so a thread of ours does it and
