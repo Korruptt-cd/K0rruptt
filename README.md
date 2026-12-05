@@ -11,7 +11,7 @@ the `DARNER_*` switches, `darner.exe`) is Darner's. Darner's own README follows 
 
 ## What K0rruptt adds
 
-On a PC with **16 GB of RAM or less**, `scripts\build-darner.ps1` turns these on by itself:
+`play-k0rruptt.ps1` turns these on **on every PC, 16 GB of RAM or more**:
 
 | Switch | What it does |
 | --- | --- |
