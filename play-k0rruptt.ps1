@@ -6,6 +6,7 @@
 #   .\play-k0rruptt.ps1 -Exe ... -SeriesX              Series X profile (heavier)
 #   .\play-k0rruptt.ps1 -Exe ... -Dlss quality         another DLSS mode
 #   .\play-k0rruptt.ps1 -Exe ... -Preload              build every shader first
+#   .\play-k0rruptt.ps1 -Exe ... -Build release        optimised build: more fps, 10-15 minutes to build once
 #   .\play-k0rruptt.ps1 -Exe ... -More @{ DARNER_SHARPEN = '0.5' }   change or add a switch
 #
 # Run it from a normal PowerShell window in this folder (not as administrator).
@@ -15,6 +16,7 @@ param(
     [switch]$SeriesX,
     [switch]$DualSense,
     [switch]$Preload,
+    [ValidateSet('fast', 'release', 'fullrelease', 'diag')][string]$Build = 'fast',
     [object[]]$More = @()
 )
 
@@ -47,7 +49,7 @@ $settings = [ordered]@{
 if ($DualSense) { $settings.DARNER_CONTROLS = 'dualsense' }
 
 $launcher = Join-Path $PSScriptRoot 'scripts\build-darner.ps1'
-$params = @{ Exe = $Exe; Dlss = $Dlss; NoMenu = $true; More = @($settings) + $More }
+$params = @{ Exe = $Exe; Dlss = $Dlss; Build = $Build; NoMenu = $true; More = @($settings) + $More }
 if (-not $SeriesX) { $params.SeriesS = $true }
 if ($Preload) { $params.Preload = $true }
 

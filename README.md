@@ -3,7 +3,7 @@
 **K0rruptt is a fork of [Darner](https://github.com/tyr0nsur/Darner) for PCs with 16 GB of RAM and 8 GB graphics cards.**
 It is Darner with a memory fix that Darner doesn't ship, and the 16 GB settings that ran
 for 1 h 35 min without a crash on an RTX 4060 Laptop. Everything else (the emulator, the F1 menu, the F3 panel,
-the `DARNER_*` switches, `darner.exe`) is Darner's, and Darner's README follows below.
+the `DARNER_*` switches, `darner.exe`) is Darner's. Darner's own README follows below as reference for the settings and menus, but **install and play K0rruptt with the steps here**, not Darner's.
 
 > **No game files.** This repository holds no game files, code or assets, and we don't say where to
 > get them. Use a game you own, dumped from your own console. Same rules as Darner:
@@ -47,30 +47,74 @@ crash, and the K0rruptt build is next to be tested there. Free memory is still t
 and Discord open), so close other programs while you play. Ray tracing is **not** recommended on 8 GB cards:
 it went past 7 GB of video memory and hit Darner's known RTX 40 ray-tracing hang.
 
-## Play (16 GB settings)
+## Install
 
-In PowerShell, in the K0rruptt folder:
+### What you need
+
+- **Windows 10 or 11** (64-bit) and an **NVIDIA GeForce RTX** card (RTX 20 or newer) with a recent driver.
+  Tested on an RTX 4060 Laptop (8 GB) with 16 GB of RAM.
+- **An SSD** with about **30 GB free** for the build, the shader cache and logs (more for the game itself).
+- **Your own dump** of the game (the folder with `game_scarlett_master.exe`). We don't provide it or say where to get it.
+- **Git**: https://git-scm.com/download/win (default options are fine).
+- **Visual Studio Build Tools** (Microsoft's C++ compiler):
+  https://visualstudio.microsoft.com/visual-cpp-build-tools/
+  In the installer tick **"Desktop development with C++"** (it includes the MSVC compiler and the Windows SDK),
+  then install. Restart the PC afterwards.
+- **Rust**: https://rustup.rs, download and run `rustup-init.exe` and press Enter for the defaults.
+  The right Rust version is picked automatically by the project on the first build.
+
+### Get K0rruptt
+
+Open **PowerShell** (not as administrator) and run:
+
+```powershell
+cd D:\
+git clone https://github.com/Korruptt-cd/K0rruptt.git
+cd K0rruptt
+.\Get-NVIDIA-DLSS.cmd
+```
+
+`Get-NVIDIA-DLSS.cmd` downloads NVIDIA's DLSS files (about 70 MB) once. They are NVIDIA's and not part of this
+repository. On **Windows 10** also run `.\Get-D3D12.cmd` once.
+
+## Play
+
+Every time you play, open PowerShell and run:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\play-k0rruptt.ps1 -Exe "<path to your own dump>\game_scarlett_master.exe"
+cd D:\K0rruptt
+.\play-k0rruptt.ps1 -Exe "D:\Games\MyDump\game_scarlett_master.exe"
 ```
 
-All the tested 16 GB settings are built in. Options: `-DualSense` for DualSense buttons, `-Dlss quality` for
-another DLSS mode, `-SeriesX` for the heavier Series X profile, `-Preload` to build every shader first, and
-`-More @{ DARNER_SHARPEN = '0.5' }` to change any switch.
+Put the path to **your** `game_scarlett_master.exe` in the last line. The first line lets PowerShell run the
+launcher in this window only. Without it you get "running scripts is disabled".
 
-The first start builds K0rruptt (about 3 minutes; Rust needed, as for Darner) and preloads shaders. F3 shows the
-memory panel. **Keep `DARNER_RELAY` on (2)**: off, the frame runs serially and fps falls to about 5.
+- **The first start builds K0rruptt** (about 3 minutes) and then compiles shaders. The first minutes in the game
+  can stutter while new shaders are made; it gets smoother the more you play.
+- **F1** opens the settings, **F3** the stats panel (fps, RAM, video memory).
+- All the tested 16 GB settings are built in. Options you can add to the last line:
 
-## Updating from Darner
+| Add | What it does |
+| --- | --- |
+| `-DualSense` | PlayStation DualSense buttons |
+| `-Build release` | the optimised build: more fps, 10-15 minutes to build once |
+| `-Dlss quality` | sharper picture, lower fps (default: `performance`) |
+| `-SeriesX` | the heavier Series X profile (needs more memory) |
+| `-Preload` | compile every shader before the game starts (long, but fewer stutters) |
+| `-More @{ DARNER_SHARPEN = '0.5' }` | change any setting |
 
-K0rruptt keeps Darner's file names, crate names and `DARNER_*` switches, so Darner's updates merge in:
+Tips for 16 GB PCs: close Chrome, Discord and other programs while you play, and keep ray tracing off on 8 GB
+cards. **Keep `DARNER_RELAY` on (2)**: off, fps falls to about 5.
+
+## Updating K0rruptt
 
 ```powershell
-git remote add darner https://github.com/tyr0nsur/Darner.git
-git pull darner main
+cd D:\K0rruptt
+git pull
 ```
+
+Then play as usual: the next start rebuilds only what changed. Your settings, saves and shaders stay.
 
 ## Credits
 
