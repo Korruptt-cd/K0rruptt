@@ -42,8 +42,7 @@ RTX 4060 Laptop (8 GB), i7-14700HX, 16 GB RAM (2 × 5600), Windows, Series S pro
 | fps (driving) | 14–27 | about 26 |
 | Crash | none | **none** |
 
-That's one laptop and one session. A second PC with the same specs ran the Darner settings for over an hour with no
-crash, and the K0rruptt build is next to be tested there. Free memory is still tight (about 0.5 GB free with Chrome
+A **second PC with the same specs** (RTX 4060 Laptop, 16 GB RAM) also ran the K0rruptt build without problems. Free memory is still tight (about 0.5 GB free with Chrome
 and Discord open), so close other programs while you play. Ray tracing is **not** recommended on 8 GB cards:
 it went past 7 GB of video memory and hit Darner's known RTX 40 ray-tracing hang.
 
