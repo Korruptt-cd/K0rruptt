@@ -1,3 +1,85 @@
+<p align="center"><img src="k0rruptt/k0rruptt-icon.png" alt="K0rruptt" width="160"></p>
+
+# K0rruptt
+
+**K0rruptt is a fork of [larp](https://github.com/gamingwithhomie/larp) set up for PCs with 16 GB of RAM and 8 GB
+graphics cards.** larp does the hard work. It runs the game natively, with real ray-traced light and about half the
+memory of other builds. K0rruptt adds the settings that make it run well on a 16 GB / 8 GB laptop, a one-click
+setup, and a desktop shortcut. Everything else is larp's, and larp's README follows below.
+
+> **No game files.** This repository holds no game files, code or assets, and we don't say where to get them.
+> Use a game you own, dumped from your own console.
+
+> **v0.1 was based on Darner.** v0.2 moved to larp because it ran better on the same laptop (see below). The Darner
+> version stays on the [`darner-v0.1`](https://github.com/Korruptt-cd/K0rruptt/tree/darner-v0.1) branch and the `v0.1-beta` tag.
+
+## What K0rruptt adds
+
+`k0rruptt\Install-K0rruptt.cmd` sets up your **Larp** folder (larp's own files are kept as `*.larp-original`):
+
+| Change | Why |
+| --- | --- |
+| Texture budget **3000 MB** (`stream_budget` in `options.ini`) | Fits an 8 GB card without overflowing. 2000 made textures flicker, and the game's own budget (3977 as a Series S) fills the card. |
+| A new shader holds a frame **at most 8 ms** (`LARP_PIPELINE_WAIT_MS=8`) | Fewer hitches while driving. On our laptop the worst frame went from about 150 ms to about 50 ms. |
+| **Borderless full screen** at start (`LARP_DISPLAY_MODE`) | Alt+Enter switches back to a window. |
+| **Button icons you pick** (`-Buttons playstation` or `xbox`) | Without it, larp can show keyboard keys ("Shift") on a controller connected late. |
+| `frame_rate = 60` if `options.ini` has a value larp refuses | larp only accepts 30, 40 or 60. |
+| **Play-K0rruptt.cmd** and a **KRRPT** desktop shortcut with the K0rruptt icon | Starts larp as a Series S, the profile for 6–12 GB cards. |
+
+## Measured
+
+RTX 4060 Laptop (8 GB), i7-14700HX, 16 GB RAM, Windows, larp v1.2.2 as a Series S, **ray tracing on** (larp's
+default), DLSS frame generation on, K0rruptt settings, about 2 hours in one session:
+
+| | K0rruptt v0.1 (Darner, RT **off**) | **K0rruptt v0.2 (larp, RT on)** |
+| --- | --- | --- |
+| fps (rendered / shown with frame gen) | about 26 | **26–27 / 52–54** |
+| 1% low | | **about 20** |
+| Game memory (commit) | 19.3 GB | **15.8 → 18.2 GB** over 2 hours |
+| Shared GPU memory | 4.4–5.7 GB | **1.0–1.2 GB** |
+| Video memory | 5.8 / 6.3 GB | 6.4–6.6 / 7.0 GB |
+
+The lighting is larp's ray tracing: real sunlight and shadows, with no dark faces or gray haze. One laptop and one
+session, so your numbers will differ. Close Chrome, Discord and other programs while you play.
+
+## Install
+
+1. **Get larp:** download `larp-vX.Y.Z-windows-FULL.zip` from
+   [larp's releases](https://github.com/gamingwithhomie/larp/releases/latest), check its SHA-256 against the release
+   notes (`Get-FileHash <zip>`), and unzip it, for example to `D:\Larp`.
+2. Run `D:\Larp\configure.cmd` once and pick your game folder (the one with `game_scarlett_master.exe`).
+3. **Get K0rruptt:** on this page, **Code → Download ZIP** (or `git clone`), and unzip it anywhere.
+4. Double-click **`k0rruptt\Install-K0rruptt.cmd`** and drag your `Larp` folder in when it asks. For PlayStation
+   button icons, run it from PowerShell as `.\install-k0rruptt.ps1 -Larp "D:\Larp" -Buttons playstation`.
+5. **NVIDIA, once, in PowerShell as administrator** (8 GB cards crash after 5–10 minutes without it):
+   `& "D:\Larp\bin\larp.exe" nv-profile --mb 1024`. It should say 1024 MiB.
+6. Play with the **KRRPT** shortcut on your desktop. Wait until the shader count reaches 100% before you touch
+   anything: the first start takes a while.
+
+In the game: **F9** shows the stats (fps, memory), **F10** the menu. DLSS, frame generation and Reflex are under
+**F10 → Picture**. Exposure is there too, if a scene looks too dark.
+
+**Saves:** copy only the `saves` and `storage` folders of your old build into `Larp\data\7952987A\`, never a
+`settings.ini`.
+
+## Updating
+
+Update larp the way larp says (a new FULL zip in a new folder, or the UPDATE zip over the old one), then run
+**Install-K0rruptt.cmd** again: it puts the K0rruptt settings back. To update K0rruptt itself, download this page's
+ZIP again (or `git pull`) and run it again.
+
+## Credits
+
+K0rruptt is GPL-3.0-or-later, like larp (see [LICENSE](LICENSE)).
+
+- **gamingwithhomie and every larp contributor**, and **VIctory** (Marvisak) that larp is built on: the emulator,
+  everything that runs the game.
+- **trustno1 and the Darner contributors**, and **Lesloo** ([longroad](https://github.com/Lesloo/longroad)): K0rruptt
+  v0.1.
+- **K0rruptt:** the 16 GB / 8 GB settings, the setup and shortcut, testing and measurements, with Claude (Anthropic).
+
+---
+
 # larp (Community Enhanced Fork)
 
 [![CI](https://github.com/gamingwithhomie/larp/actions/workflows/ci.yml/badge.svg)](https://github.com/gamingwithhomie/larp/actions/workflows/ci.yml)
