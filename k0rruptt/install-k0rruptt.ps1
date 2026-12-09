@@ -5,7 +5,11 @@
 #   .\install-k0rruptt.ps1 -Larp "D:\Larp"
 #   .\install-k0rruptt.ps1 -Larp "D:\Larp" -Buttons playstation    PlayStation button icons always
 #   .\install-k0rruptt.ps1 -Larp "D:\Larp" -StreamBudget default   the game's own texture budget
+#   .\install-k0rruptt.ps1 -Larp "D:\Larp" -Resolution 1080p      output size (1080p, 1440p, 936p, 720p, 1920x1080...)
 #   .\install-k0rruptt.ps1 -Larp "D:\Larp" -NoShortcut
+#
+# Your choices are kept in Larp\k0rruptt.ini: after a larp update, run it again with no options and
+# it puts the same settings back (any option you give replaces the kept one).
 #
 # What it changes in the Larp folder (the originals are kept once as *.larp-original):
 #   bin\launch.ps1  a K0rruptt block: borderless full screen, at most 8 ms of a frame for a new
@@ -17,6 +21,7 @@ param(
     [string]$Larp,
     [ValidateSet('auto', 'playstation', 'xbox')][string]$Buttons = 'auto',
     [string]$StreamBudget = '3000',
+    [string]$Resolution = 'default',
     [switch]$NoShortcut,
     [string]$ShortcutName = 'KRRPT'
 )
@@ -34,6 +39,24 @@ while (-not (Test-LarpFolder $Larp)) {
     $Larp = (Read-Host).Trim().Trim('"')
 }
 $Larp = (Resolve-Path -LiteralPath $Larp).Path
+
+# The choices from last time (Larp\k0rruptt.ini), unless given now.
+$kept = Join-Path $Larp 'k0rruptt.ini'
+if (Test-Path -LiteralPath $kept) {
+    foreach ($line in Get-Content -LiteralPath $kept) {
+        if ($line -match '^\s*(\w+)\s*=\s*(.*?)\s*$' -and -not $PSBoundParameters.ContainsKey($Matches[1])) {
+            switch ($Matches[1]) {
+                'Buttons' { $Buttons = $Matches[2] }
+                'StreamBudget' { $StreamBudget = $Matches[2] }
+                'Resolution' { $Resolution = $Matches[2] }
+                'ShortcutName' { $ShortcutName = $Matches[2] }
+                'NoShortcut' { $NoShortcut = [bool]::Parse($Matches[2]) }
+            }
+        }
+    }
+}
+if ($Buttons -notin 'auto', 'playstation', 'xbox') { throw "Buttons is auto, playstation or xbox, not $Buttons" }
+if ($Resolution -notmatch '^(default|4k|2160p|1440p|1080p|936p|720p|[1-9][0-9]{2,4}x[1-9][0-9]{2,4})$') { throw "Resolution is default, 1080p, 1440p, 936p, 720p, 4k or WxH, not $Resolution" }
 if ($StreamBudget -notmatch '^(default|[1-9][0-9]{0,6})$') { throw "StreamBudget is default or a number of MB, not $StreamBudget" }
 Write-Host "K0rruptt: setting up $Larp"
 
@@ -60,6 +83,7 @@ if ($Buttons -ne 'auto') {
     $block += "`$env:LARP_PROMPTS = '$Buttons'"
     $block += "`$env:LARP_CONTROLS = 'pad'                # the controller layout, not keyboard keys"
 }
+if ($Resolution -ne 'default') { $block += "`$env:LARP_RESOLUTION = '$Resolution'" }
 $block += '# <<< K0rruptt'
 $blockText = ($block -join $nl) + $nl
 $anchor = [regex]::Match($text, "(?m)^\`$env:LARP_TRAINER = .*\r?\n")
@@ -68,7 +92,7 @@ if (-not $anchor.Success) { throw "bin\launch.ps1 has changed in this larp versi
 $at = $anchor.Index + $anchor.Length
 $text = $text.Substring(0, $at) + $blockText + $text.Substring($at)
 Write-Text $launch $text
-Write-Host ('  bin\launch.ps1: full screen, 8 ms shader wait' + $(if ($Buttons -ne 'auto') { ", $Buttons buttons" } else { '' }))
+Write-Host ('  bin\launch.ps1: full screen, 8 ms shader wait' + $(if ($Buttons -ne 'auto') { ", $Buttons buttons" } else { '' }) + $(if ($Resolution -ne 'default') { ", $Resolution" } else { '' }))
 
 # options.ini: stream_budget, and a frame_rate the launcher takes.
 $options = Join-Path $Larp 'options.ini'
@@ -108,6 +132,8 @@ if (-not $NoShortcut) {
     Write-Host "  shortcut: $link"
 }
 
+Write-Text $kept ("# K0rruptt's choices for this folder (install-k0rruptt.ps1 reads them when run again)$nl" +
+    "Buttons = $Buttons${nl}StreamBudget = $StreamBudget${nl}Resolution = $Resolution${nl}ShortcutName = $ShortcutName${nl}NoShortcut = $([bool]$NoShortcut)$nl")
 Write-Host ''
 Write-Host 'Done. On an NVIDIA card, run this ONCE in PowerShell as administrator (8 GB cards need it):'
 Write-Host "  & `"$(Join-Path $Larp 'bin\larp.exe')`" nv-profile --mb 1024"
