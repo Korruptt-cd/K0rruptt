@@ -7,6 +7,10 @@ graphics cards.** larp does the hard work. It runs the game natively, with real 
 memory of other builds. K0rruptt adds the settings that make it run well on a 16 GB / 8 GB laptop, a one-click
 setup, and a desktop shortcut. Everything else is larp's, and larp's README follows below.
 
+> **K0rruptt is not a port on its own.** It sets up **larp**, which you install first. The short version:
+> larp's **FULL** zip → `configure.cmd` → our `k0rruptt\Install-K0rruptt.cmd` → play with the **KRRPT** shortcut.
+> Full steps under [Install](#install).
+
 > **No game files.** This repository holds no game files, code or assets, and we don't say where to get them.
 > Use a game you own, dumped from your own console.
 
@@ -15,7 +19,8 @@ setup, and a desktop shortcut. Everything else is larp's, and larp's README foll
 
 ## What K0rruptt adds
 
-`k0rruptt\Install-K0rruptt.cmd` sets up your **Larp** folder (larp's own files are kept as `*.larp-original`):
+`k0rruptt\Install-K0rruptt.cmd` checks that your **Larp** folder is a FULL install and knows where the game is
+(it runs larp's `configure.cmd` if not), then sets it up (larp's own files are kept as `*.larp-original`):
 
 | Change | Why |
 | --- | --- |
@@ -23,7 +28,7 @@ setup, and a desktop shortcut. Everything else is larp's, and larp's README foll
 | A new shader holds a frame **at most 8 ms** (`LARP_PIPELINE_WAIT_MS=8`) | Fewer hitches while driving. On our laptop the worst frame went from about 150 ms to about 50 ms. |
 | **Borderless full screen** at start (`LARP_DISPLAY_MODE`) | Alt+Enter switches back to a window. |
 | **Button icons you pick** (`-Buttons playstation` or `xbox`) | Without it, larp can show keyboard keys ("Shift") on a controller connected late. |
-| `frame_rate = 60` if `options.ini` has a value larp refuses | larp only accepts 30, 40 or 60. |
+| **Frame cap 60** (`frame_rate` in `options.ini`; `-FrameRate 30` or `40` to change it) | larp's own default, kept the same after every setup. larp only accepts 30, 40 or 60. |
 | **Play-K0rruptt.cmd** and a **KRRPT** desktop shortcut with the K0rruptt icon | Starts larp as a Series S, the profile for 6–12 GB cards. |
 
 ## Measured

@@ -6,6 +6,7 @@
 #   .\install-k0rruptt.ps1 -Larp "D:\Larp" -Buttons playstation    PlayStation button icons always
 #   .\install-k0rruptt.ps1 -Larp "D:\Larp" -StreamBudget default   the game's own texture budget
 #   .\install-k0rruptt.ps1 -Larp "D:\Larp" -Resolution 1080p      output size (1080p, 1440p, 936p, 720p, 1920x1080...)
+#   .\install-k0rruptt.ps1 -Larp "D:\Larp" -FrameRate 30         a 30 fps cap (default 60, as larp's own)
 #   .\install-k0rruptt.ps1 -Larp "D:\Larp" -NoShortcut
 #
 # Your choices are kept in Larp\k0rruptt.ini: after a larp update, run it again with no options and
@@ -15,13 +16,14 @@
 #   bin\launch.ps1  a K0rruptt block: borderless full screen, at most 8 ms of a frame for a new
 #                   shader (fewer hitches while driving), and the button icons you pick.
 #   options.ini     stream_budget (3000 MB by default: textures fit an 8 GB card without the
-#                   flicker of 2000) and frame_rate 60 when it is not 30, 40 or 60.
+#                   flicker of 2000) and frame_rate (60 by default, as larp's package; 30 or 40 on request).
 # Run it again after updating larp: the block is put back, never twice.
 param(
     [string]$Larp,
     [ValidateSet('auto', 'playstation', 'xbox')][string]$Buttons = 'auto',
     [string]$StreamBudget = '3000',
     [string]$Resolution = 'default',
+    [ValidateSet('30', '40', '60')][string]$FrameRate = '60',
     [switch]$NoShortcut,
     [string]$ShortcutName = 'KRRPT'
 )
@@ -49,6 +51,7 @@ if (Test-Path -LiteralPath $kept) {
                 'Buttons' { $Buttons = $Matches[2] }
                 'StreamBudget' { $StreamBudget = $Matches[2] }
                 'Resolution' { $Resolution = $Matches[2] }
+                'FrameRate' { $FrameRate = $Matches[2] }
                 'ShortcutName' { $ShortcutName = $Matches[2] }
                 'NoShortcut' { $NoShortcut = [bool]::Parse($Matches[2]) }
             }
@@ -59,6 +62,30 @@ if ($Buttons -notin 'auto', 'playstation', 'xbox') { throw "Buttons is auto, pla
 if ($Resolution -notmatch '^(default|4k|2160p|1440p|1080p|936p|720p|[1-9][0-9]{2,4}x[1-9][0-9]{2,4})$') { throw "Resolution is default, 1080p, 1440p, 936p, 720p, 4k or WxH, not $Resolution" }
 if ($StreamBudget -notmatch '^(default|[1-9][0-9]{0,6})$') { throw "StreamBudget is default or a number of MB, not $StreamBudget" }
 Write-Host "K0rruptt: setting up $Larp"
+
+# Before anything: is this a whole larp (FULL zip) that knows where the game is?
+$problems = @()
+$nvidia = @(Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'NVIDIA' }).Count -gt 0
+if ($nvidia -and -not (Test-Path -LiteralPath (Join-Path $Larp 'bin\dlss'))) {
+    $problems += "No bin\dlss folder: this Larp folder came from an UPDATE zip only. Install larp's FULL zip first (the UPDATE zip only updates a FULL install)."
+}
+$gameDirFile = Join-Path $Larp 'game-dir.txt'
+$gameDir = if (Test-Path -LiteralPath $gameDirFile) { (Get-Content -LiteralPath $gameDirFile -TotalCount 1).Trim() } else { '' }
+if (-not $gameDir -or -not (Test-Path -LiteralPath (Join-Path $gameDir 'game_scarlett_master.exe'))) {
+    Write-Host '  larp does not know where the game is yet: running its configure.cmd.'
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Larp 'bin\configure.ps1')
+    $gameDir = if (Test-Path -LiteralPath $gameDirFile) { (Get-Content -LiteralPath $gameDirFile -TotalCount 1).Trim() } else { '' }
+    if (-not $gameDir -or -not (Test-Path -LiteralPath (Join-Path $gameDir 'game_scarlett_master.exe'))) {
+        $problems += 'larp has no game folder: run configure.cmd in the Larp folder and pick the folder with game_scarlett_master.exe.'
+    }
+}
+if ($problems) {
+    Write-Host ''
+    foreach ($p in $problems) { Write-Host "PROBLEM: $p" -ForegroundColor Red }
+    Write-Host 'Nothing was changed. Fix the above and run Install-K0rruptt.cmd again.'
+    exit 1
+}
+Write-Host "  game: $gameDir"
 
 function Save-Original([string]$file) {
     $orig = "$file.larp-original"
@@ -105,14 +132,13 @@ if ($text -match '(?m)^[ \t]*stream_budget[ \t]*=') {
 } else {
     $text = $text.TrimEnd() + "$nl${nl}stream_budget = $StreamBudget$nl"
 }
-$rate = [regex]::Match($text, '(?m)^[ \t]*frame_rate[ \t]*=[ \t]*([^\s;#]*)')
-if (-not $rate.Success) {
-    $text = $text.TrimEnd() + "${nl}frame_rate = 60$nl"
-} elseif ($rate.Groups[1].Value -notin '30', '40', '60') {
-    $text = [regex]::Replace($text, '(?m)^[ \t]*frame_rate[ \t]*=[^\r\n]*', 'frame_rate = 60')
+if ($text -match '(?m)^[ \t]*frame_rate[ \t]*=') {
+    $text = [regex]::Replace($text, '(?m)^[ \t]*frame_rate[ \t]*=[^\r\n]*', "frame_rate = $FrameRate")
+} else {
+    $text = $text.TrimEnd() + "${nl}frame_rate = $FrameRate$nl"
 }
 Write-Text $options $text
-Write-Host "  options.ini: stream budget $StreamBudget"
+Write-Host "  options.ini: stream budget $StreamBudget, frame rate $FrameRate"
 
 # The icon and a double-click starter beside series-s.cmd.
 $icon = Join-Path $Larp 'k0rruptt.ico'
@@ -133,7 +159,7 @@ if (-not $NoShortcut) {
 }
 
 Write-Text $kept ("# K0rruptt's choices for this folder (install-k0rruptt.ps1 reads them when run again)$nl" +
-    "Buttons = $Buttons${nl}StreamBudget = $StreamBudget${nl}Resolution = $Resolution${nl}ShortcutName = $ShortcutName${nl}NoShortcut = $([bool]$NoShortcut)$nl")
+    "Buttons = $Buttons${nl}StreamBudget = $StreamBudget${nl}Resolution = $Resolution${nl}FrameRate = $FrameRate${nl}ShortcutName = $ShortcutName${nl}NoShortcut = $([bool]$NoShortcut)$nl")
 Write-Host ''
 Write-Host 'Done. On an NVIDIA card, run this ONCE in PowerShell as administrator (8 GB cards need it):'
 Write-Host "  & `"$(Join-Path $Larp 'bin\larp.exe')`" nv-profile --mb 1024"
