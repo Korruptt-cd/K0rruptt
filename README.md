@@ -31,6 +31,23 @@ setup, and a desktop shortcut. Everything else is larp's, and larp's README foll
 | **Frame cap 60** (`frame_rate` in `options.ini`; `-FrameRate 30` or `40` to change it) | larp's own default, kept the same after every setup. larp only accepts 30, 40 or 60. |
 | **Play-K0rruptt.cmd** and a **KRRPT** desktop shortcut with the K0rruptt icon | Starts larp as a Series S, the profile for 6–12 GB cards. |
 
+## K0rruptt for VODKA (NVIDIA)
+
+[VODKA](https://github.com/skuza-oss/vodka) (by skuza) is a larp fork for NVIDIA RTX cards with its own launcher.
+`k0rruptt\Install-K0rruptt-VODKA.cmd` applies the same tested settings to it, and can bring your saves over:
+
+1. Download `vodka-win64.zip` and `SHA256SUMS.txt` from
+   [VODKA's releases](https://github.com/skuza-oss/vodka/releases/latest), check the hash
+   (`Get-FileHash -Algorithm SHA256 vodka-win64.zip`) and extract it outside the game folder, for example to `D:\Vodka`.
+2. Open `vodka-launcher.exe` once: do its **PC Setup**, point it at your game, install the runtimes, then close it.
+3. Double-click **`k0rruptt\Install-K0rruptt-VODKA.cmd`**. To bring saves from larp too, run it from PowerShell as
+   `.\install-k0rruptt-vodka.ps1 -Vodka "D:\Vodka" -CopySavesFrom "D:\Larp\data\7952987A"`.
+4. Play with the **KRRPT** shortcut (it opens VODKA's launcher).
+
+It sets Series S, a 3000 MB stream budget, DLSS Performance with sharpening 0.3, DLSS frame generation 2x with
+Reflex, a 60 fps cap, and motion blur and depth of field off. All of these show in VODKA's launcher and can be
+changed there. Options: `-Resolution 1920x1080`, `-UpscalerMode balanced`, `-Sharpening 0.4`, `-FrameGen off`.
+
 ## Measured
 
 RTX 4060 Laptop (8 GB), i7-14700HX, 16 GB RAM, Windows, larp v1.2.2 as a Series S, **ray tracing on** (larp's
