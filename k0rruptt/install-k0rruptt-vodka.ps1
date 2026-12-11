@@ -6,6 +6,7 @@
 #   .\install-k0rruptt-vodka.ps1 -Vodka "D:\Vodka"
 #   .\install-k0rruptt-vodka.ps1 -Vodka "D:\Vodka" -CopySavesFrom "D:\Larp\data\7952987A"
 #   .\install-k0rruptt-vodka.ps1 -Vodka "D:\Vodka" -FrameGen off -UpscalerMode balanced -Sharpening 0.4
+#   .\install-k0rruptt-vodka.ps1 -Vodka "D:\Vodka" -Buttons playstation     PlayStation button prompts
 #
 # First open vodka-launcher.exe once: finish its PC Setup, point it at your game, install the runtimes,
 # then close it. This script only changes settings the launcher already shows, so you can change any of
@@ -23,6 +24,7 @@ param(
     [string]$UpscalerMode,
     [string]$Sharpening,
     [string]$FrameGen,
+    [string]$Buttons,
     [string]$CopySavesFrom,
     [switch]$NoShortcut,
     [string]$ShortcutName
@@ -51,13 +53,13 @@ $Vodka = (Resolve-Path -LiteralPath $Vodka).Path
 
 # Choices: given now, else kept from last time, else K0rruptt's defaults.
 $kept = Join-Path $Vodka 'k0rruptt-vodka.ini'
-$choice = [ordered]@{ Resolution = 'default'; StreamBudget = '3000'; UpscalerMode = 'performance'; Sharpening = '0.3'; FrameGen = '2x'; ShortcutName = 'KRRPT'; NoShortcut = 'False' }
+$choice = [ordered]@{ Resolution = 'default'; StreamBudget = '3000'; UpscalerMode = 'performance'; Sharpening = '0.3'; FrameGen = '2x'; Buttons = 'auto'; ShortcutName = 'KRRPT'; NoShortcut = 'False' }
 if (Test-Path -LiteralPath $kept) {
     foreach ($line in Get-Content -LiteralPath $kept) {
         if ($line -match '^\s*(\w+)\s*=\s*(.*?)\s*$' -and $choice.Contains($Matches[1])) { $choice[$Matches[1]] = $Matches[2] }
     }
 }
-foreach ($name in 'Resolution', 'StreamBudget', 'UpscalerMode', 'Sharpening', 'FrameGen', 'ShortcutName') {
+foreach ($name in 'Resolution', 'StreamBudget', 'UpscalerMode', 'Sharpening', 'FrameGen', 'Buttons', 'ShortcutName') {
     if ($PSBoundParameters.ContainsKey($name)) { $choice[$name] = (Get-Variable $name -ValueOnly) }
 }
 if ($PSBoundParameters.ContainsKey('NoShortcut')) { $choice.NoShortcut = [string][bool]$NoShortcut }
@@ -65,6 +67,7 @@ if ($choice.Resolution -notmatch '^(default|[1-9][0-9]{2,4}x[1-9][0-9]{2,4})$') 
 if ($choice.StreamBudget -notmatch '^(default|[1-9][0-9]{0,6})$') { throw "StreamBudget is default or a number of MB, not $($choice.StreamBudget)" }
 if ($choice.UpscalerMode -notin 'native', 'ultra quality', 'quality', 'balanced', 'performance', 'ultra performance') { throw "UpscalerMode is quality, balanced, performance... not $($choice.UpscalerMode)" }
 if ($choice.Sharpening -notin 'off', '0.1', '0.2', '0.3', '0.4', '0.5', '0.6', '0.7', '0.8', '0.9', '1') { throw "Sharpening is off or 0.1 .. 1, not $($choice.Sharpening)" }
+if ($choice.Buttons -notin 'auto', 'keys', 'xbox', 'playstation') { throw "Buttons is auto, keys, xbox or playstation, not $($choice.Buttons)" }
 if ($choice.FrameGen -notin 'off', '2x', '3x', '4x') { throw "FrameGen is off, 2x, 3x or 4x, not $($choice.FrameGen)" }
 Write-Host "K0rruptt: setting up VODKA in $Vodka"
 
@@ -149,6 +152,22 @@ foreach ($key in $want.Keys) {
 }
 Write-Text $ini $(if ($bom) { [char]0xFEFF + $text } else { $text })
 Write-Host "  game: DLSS $($choice.UpscalerMode), sharpening $($choice.Sharpening), frame gen $($choice.FrameGen), 60 fps cap, motion blur and depth of field off"
+
+# Button prompts (bindings.ini: the launcher's own file for this, beside the game unless it was moved).
+if ($choice.Buttons -ne 'auto') {
+    $bindings = "$($config.paths.bindings)"
+    if (-not $bindings) { $bindings = if ($gameDir) { Join-Path $gameDir 'bindings.ini' } else { Join-Path (Split-Path $configFile) 'bindings.ini' } }
+    Save-Original $bindings
+    $btext = if (Test-Path -LiteralPath $bindings) { [IO.File]::ReadAllText($bindings) } else { '' }
+    $bnl = if ($btext.Contains("`r`n") -or -not $btext) { "`r`n" } else { "`n" }
+    if ([regex]::IsMatch($btext, '(?mi)^[ \t]*Prompts[ \t]*=')) {
+        $btext = [regex]::Replace($btext, '(?mi)^[ \t]*Prompts[ \t]*=[^\r\n]*', "Prompts = $($choice.Buttons)")
+    } else {
+        $btext = $btext.TrimEnd() + $(if ($btext) { $bnl } else { '' }) + "Prompts = $($choice.Buttons)$bnl"
+    }
+    Write-Text $bindings $btext
+    Write-Host "  button prompts: $($choice.Buttons) ($bindings)"
+}
 
 # The icon and the KRRPT shortcut to the launcher.
 $icon = Join-Path $Vodka 'k0rruptt.ico'

@@ -34,7 +34,12 @@ setup, and a desktop shortcut. Everything else is larp's, and larp's README foll
 ## K0rruptt for VODKA (NVIDIA)
 
 [VODKA](https://github.com/skuza-oss/vodka) (by skuza) is a larp fork for NVIDIA RTX cards with its own launcher.
-`k0rruptt\Install-K0rruptt-VODKA.cmd` applies the same tested settings to it, and can bring your saves over:
+`k0rruptt\Install-K0rruptt-VODKA.cmd` applies the same tested settings to it, and can bring your saves over.
+**Recommended on NVIDIA:** on our RTX 4060 Laptop (16 GB RAM, Series S, ray tracing and frame gen on), VODKA ran
+2 hours at **29 fps rendered (58 shown), 1% low 25, worst frame 43 ms**, smoother than larp (27 fps, 1% low about
+20). It uses more video memory (7.7 GB with 1.4 GB shared); if textures flicker late in a session, use
+`-StreamBudget 2500`.
+
 
 1. Download `vodka-win64.zip` and `SHA256SUMS.txt` from
    [VODKA's releases](https://github.com/skuza-oss/vodka/releases/latest), check the hash
@@ -46,7 +51,7 @@ setup, and a desktop shortcut. Everything else is larp's, and larp's README foll
 
 It sets Series S, a 3000 MB stream budget, DLSS Performance with sharpening 0.3, DLSS frame generation 2x with
 Reflex, a 60 fps cap, and motion blur and depth of field off. All of these show in VODKA's launcher and can be
-changed there. Options: `-Resolution 1920x1080`, `-UpscalerMode balanced`, `-Sharpening 0.4`, `-FrameGen off`.
+changed there. Options: `-Buttons playstation`, `-Resolution 1920x1080`, `-UpscalerMode balanced`, `-Sharpening 0.4`, `-FrameGen off`.
 
 ## Measured
 
