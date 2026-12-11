@@ -124,7 +124,7 @@ New-Item -ItemType Directory -Path $titleDir -Force | Out-Null
 $ini = Join-Path $titleDir 'settings.ini'
 Save-Original $ini
 $text = if (Test-Path -LiteralPath $ini) { [IO.File]::ReadAllText($ini) } else { '' }
-$bom = $text.StartsWith([char]0xFEFF)
+$bom = $text.Length -gt 0 -and $text[0] -eq [char]0xFEFF   # (StartsWith says yes on an empty string in PowerShell 5.1)
 if ($bom) { $text = $text.Substring(1) }
 $nl = if ($text.Contains("`r`n") -or -not $text) { "`r`n" } else { "`n" }
 $want = [ordered]@{
